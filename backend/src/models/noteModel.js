@@ -1,9 +1,9 @@
-const bd = require("../database/database");
+const db = require("../database/database");
 
-const creatNote = async (noteData) => {
+const createNote = async (noteData) => {
   const { user_id, title, content } = noteData;
   return new Promise((resolve, reject) => {
-    const sql = "INSERT INTO notes (user_id, title, content), VALUES (?, ?, ?)";
+    const sql = "INSERT INTO notes (user_id, title, content) VALUES (?, ?, ?)";
     db.run(sql, [user_id, title, content], function (err) {
       if (err) reject(err);
       else resolve({ id: this.lastID, user_id, title, content });
@@ -26,8 +26,8 @@ const updateNote = async (id, user_id, noteData) => {
   const { title, content } = noteData;
   return new Promise((resolve, reject) => {
     const sql =
-      "UPDATE notes SET title = ?, content = ? WHER id = ? AND user_id = ? ";
-    db.run(sql[(user_id, title, content, id)], function (err) {
+      "UPDATE notes SET title = ?, content = ? WHERE id = ? AND user_id = ? ";
+    db.run(sql, [title, content, id, user_id], function (err) {
       if (err) reject(err);
       else resolve({ id, title, content, changes: this.changes });
     });
@@ -35,7 +35,7 @@ const updateNote = async (id, user_id, noteData) => {
 };
 
 module.exports = {
-  creatNote,
+  createNote,
   getNotesByUserId,
   updateNote,
 };

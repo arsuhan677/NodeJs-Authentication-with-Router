@@ -18,22 +18,34 @@ const { findUserById } = require("../models/userModel");
 const jwtAuth = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || authHeader.startWith("Bearer ")) {
-      return res.status(401).json({ message: "Unauthorize: No token provide" });
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res
+        .status(401)
+        .json({ message: "Unauthorized: No token provided" });
     }
 
     const token = authHeader.split(" ")[1];
-    const decode = jwt.verify(token, process.env.JWT_SECRET || "secret_key");
+    const verifiedToken = jwt.verify(
+      token,
+      process.env.JWT_SECRET || "secret_key",
+    );
 
-    req.userId = decode.userId;
+    req.userId = verifiedToken.userId;
     req.user = await findUserById(req.userId);
 
     if (!req.user) {
-      return res.status(401).json({ message: "Udauthorize: User not found" });
+      return res.status(401).json({ message: "Unauthorized: User not found" });
     }
+
     next();
   } catch (error) {
-    res.status(401).json({ message: "Unothorize: invalid token" });
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError"
+    ) {
+      return res.status(401).json({ message: "Unauthorized: Invalid token" });
+    }
+    res.status(401).json({ message: "Internal server error" });
   }
 };
 
